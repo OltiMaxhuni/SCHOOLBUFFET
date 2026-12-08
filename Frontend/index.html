@@ -1,142 +1,374 @@
+
 <!DOCTYPE html>
 <html lang="sq">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Byfeja Shkollore · SchoolBuffet</title>
-<meta name="description" content="Menyja e byfese shkollore, porosit online dhe gjurmimi i statusit te porosive.">
-<meta name="theme-color" content="#6c5ce7">
-<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/base.css">
-<link rel="stylesheet" href="css/student.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>Byfeja Shkollore | SchoolBuffet</title>
+
+  <meta name="description" content="Porosit ushqimin tend nga menyja e byfese shkollore. Zgjidh produktet, perfundo porosine dhe percjell statusin online.">
+  <meta name="theme-color" content="#ff7138">
+
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/student.css">
 </head>
+
 <body class="student">
-<header class="topbar">
-  <div class="topbar-in">
-    <div class="brand">
-      <span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#i-school"></use></svg></span>
-      <span>Byfeja Shkollore<small>SchoolBuffet</small></span>
+
+  <!-- HEADER -->
+  <header class="topbar">
+
+    <div class="topbar-in">
+
+      <div class="brand">
+        <span class="brand-mark">
+          <svg class="icon" aria-hidden="true">
+            <use href="#i-school"></use>
+          </svg>
+        </span>
+
+        <span>
+          Byfeja Shkollore
+          <small>SchoolBuffet</small>
+        </span>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Navigimi kryesor">
+
+        <button
+          class="nav-tab active"
+          type="button"
+          data-view="menu"
+        >
+          <svg class="icon icon-sm" aria-hidden="true">
+            <use href="#i-sandwich"></use>
+          </svg>
+          Menuja
+        </button>
+
+        <button
+          class="nav-tab"
+          type="button"
+          data-view="orders"
+        >
+          <svg class="icon icon-sm" aria-hidden="true">
+            <use href="#i-receipt"></use>
+          </svg>
+          Porosia ime
+        </button>
+
+      </nav>
+
+      <button
+        class="btn btn-soft cart-btn"
+        type="button"
+        id="openCart"
+      >
+        <svg class="icon" aria-hidden="true">
+          <use href="#i-cart"></use>
+        </svg>
+
+        <span>Shporta</span>
+        <span class="cart-count" id="cartCount">0</span>
+      </button>
+
     </div>
+  </header>
 
-    <nav class="nav-tabs" aria-label="Navigimi kryesor">
-      <button class="nav-tab active" type="button" data-view="menu"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-sandwich"></use></svg>Menuja</button>
-      <button class="nav-tab" type="button" data-view="orders"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-receipt"></use></svg>Porosia ime</button>
-    </nav>
+  <!-- MAIN CONTENT -->
+  <main class="shell">
 
-    <button class="btn btn-soft cart-btn" type="button" id="openCart">
-      <svg class="icon" aria-hidden="true"><use href="#i-cart"></use></svg>
-      <span>Shporta</span>
-      <span class="cart-count" id="cartCount">0</span>
-    </button>
-  </div>
-</header>
+    <!-- MENU VIEW -->
+    <section id="view-menu">
 
-<main class="shell">
-  <section id="view-menu">
-    <div class="hero">
-      <div class="hero-copy">
-        <h1>Ushqim i fresket, pa rradhe ne hyrje</h1>
-        <p>Zgjidh produktet nga menyja e sotme e byfese, shtoji ne shporte dhe merr kodin e porosise. Mbarrit me telefon statusin: ne pritje, duke u pergatitur, gati, perfunduar.</p>
-        <div class="hero-badges">
-          <span class="pill pill-green"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-clock"></use></svg>07:30 - 13:00</span>
-          <span class="pill"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-wallet"></use></svg>Pagesa ne karte kantine</span>
-          <span class="pill"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-sparkle"></use></svg>Marrja ne hyrje te byfese</span>
+      <div class="hero">
+
+        <div class="hero-copy">
+
+          <h1>Ushqim i fresket, pa radhe ne hyrje</h1>
+
+          <p>
+            Zgjidh produktet nga menyja e sotme e byfese,
+            shtoji ne shporte dhe perfundo porosine online.
+            Merr kodin unik dhe percjell statusin e porosise
+            deri ne momentin kur eshte gati.
+          </p>
+
+          <div class="hero-badges">
+
+            <span class="pill pill-green">
+              <svg class="icon icon-sm" aria-hidden="true">
+                <use href="#i-clock"></use>
+              </svg>
+              07:30 - 13:00
+            </span>
+
+            <span class="pill">
+              <svg class="icon icon-sm" aria-hidden="true">
+                <use href="#i-wallet"></use>
+              </svg>
+              Pagesa ne karte kantine
+            </span>
+
+            <span class="pill">
+              <svg class="icon icon-sm" aria-hidden="true">
+                <use href="#i-sparkle"></use>
+              </svg>
+              Marrja ne hyrje te byfese
+            </span>
+
+          </div>
         </div>
+
+        <!-- HOW IT WORKS -->
+        <aside class="hero-card">
+
+          <h3>Si funksionon?</h3>
+
+          <div class="hero-line">
+            <svg class="icon" aria-hidden="true">
+              <use href="#i-list"></use>
+            </svg>
+            <span>Zgjidh produktet dhe sasite</span>
+          </div>
+
+          <div class="hero-line">
+            <svg class="icon" aria-hidden="true">
+              <use href="#i-receipt"></use>
+            </svg>
+            <span>Shkruaj emrin dhe klasen</span>
+          </div>
+
+          <div class="hero-line">
+            <svg class="icon" aria-hidden="true">
+              <use href="#i-check-circle"></use>
+            </svg>
+            <span>Merr kodin unik te porosise</span>
+          </div>
+
+          <div class="hero-line">
+            <svg class="icon" aria-hidden="true">
+              <use href="#i-bell"></use>
+            </svg>
+            <span>Percjell porosine deri sa te jete gati</span>
+          </div>
+
+        </aside>
+
       </div>
 
-      <aside class="hero-card">
-        <h3>Si funksionon</h3>
-        <div class="hero-line"><svg class="icon" aria-hidden="true"><use href="#i-list"></use></svg><span>Zgjidh produktet dhe sasite</span></div>
-        <div class="hero-line"><svg class="icon" aria-hidden="true"><use href="#i-receipt"></use></svg><span>Shkruaj emrin dhe klasen</span></div>
-        <div class="hero-line"><svg class="icon" aria-hidden="true"><use href="#i-check-circle"></use></svg><span>Merr kodin e porosise</span></div>
-        <div class="hero-line"><svg class="icon" aria-hidden="true"><use href="#i-bell"></use></svg><span>Ndiq statusin derisa te jete gati</span></div>
-      </aside>
-    </div>
+      <!-- MENU SEARCH -->
+      <div class="menu-toolbar">
 
-    <div class="menu-toolbar">
-      <label class="search">
-        <span class="sr-only">Kerko produkt</span>
-        <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
-        <input class="input" type="search" id="menuSearch" placeholder="Kerko: sandwich, leng, byrek..." autocomplete="off">
-      </label>
-      <span class="pill" id="menuSummary">Duke ngarkuar menune</span>
-    </div>
+        <label class="search">
 
-    <div class="chips" id="categoryChips" role="tablist" aria-label="Kategorite e byfese"></div>
+          <span class="sr-only">Kerko produkt</span>
 
-    <div id="menuRoot" aria-live="polite"></div>
-  </section>
+          <svg class="icon" aria-hidden="true">
+            <use href="#i-search"></use>
+          </svg>
 
-  <section id="view-orders" class="hidden">
-    <div class="cat-head">
-      <span class="dot dot-green"><svg class="icon" aria-hidden="true"><use href="#i-receipt"></use></svg></span>
-      <div>
-        <h2>Porosia ime</h2>
-        <p>Ndiq statusin e porosise me kodin qe e more gjate porosites.</p>
+          <input
+            class="input"
+            type="search"
+            id="menuSearch"
+            placeholder="Kerko sandwich, leng, byrek..."
+            autocomplete="off"
+          >
+
+        </label>
+
+        <span class="pill" id="menuSummary">
+          Duke ngarkuar menune...
+        </span>
+
       </div>
-    </div>
 
-    <div class="card card-pad card-narrow">
-      <div class="field">
-        <label for="trackCode">Kodi i porosise</label>
-        <div class="row">
-          <input class="input grow" id="trackCode" placeholder="SB-261023-K7QM" autocomplete="off">
-          <button class="btn" type="button" id="trackBtn"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-search"></use></svg>Gjej</button>
+      <!-- CATEGORY FILTERS -->
+      <div
+        class="chips"
+        id="categoryChips"
+        role="tablist"
+        aria-label="Kategorite e byfese"
+      ></div>
+
+      <!-- PRODUCTS -->
+      <div id="menuRoot" aria-live="polite"></div>
+
+    </section>
+
+    <!-- ORDERS VIEW -->
+    <section id="view-orders" class="hidden">
+
+      <div class="cat-head">
+
+        <span class="dot dot-green">
+          <svg class="icon" aria-hidden="true">
+            <use href="#i-receipt"></use>
+          </svg>
+        </span>
+
+        <div>
+          <h2>Porosia ime</h2>
+          <p>
+            Percjell statusin e porosise duke perdorur
+            kodin unik qe ke marre pas porositjes.
+          </p>
         </div>
-        <span class="tiny muted">Kodi gjendet ne recetaten elektronike te porosise.</span>
-      </div>
-    </div>
 
-    <div class="cat-head">
-      <span class="dot dot-orange"><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg></span>
+      </div>
+
+      <!-- TRACK ORDER -->
+      <div class="card card-pad card-narrow">
+
+        <div class="field">
+
+          <label for="trackCode">Kodi i porosise</label>
+
+          <div class="row">
+
+            <input
+              class="input grow"
+              id="trackCode"
+              placeholder="SB-261023-K7QM"
+              autocomplete="off"
+            >
+
+            <button
+              class="btn"
+              type="button"
+              id="trackBtn"
+            >
+              <svg class="icon icon-sm" aria-hidden="true">
+                <use href="#i-search"></use>
+              </svg>
+              Gjej
+            </button>
+
+          </div>
+
+          <span class="tiny muted">
+            Kodin e porosise mund ta gjesh ne konfirmimin
+            qe shfaqet pas perfundimit te porosise.
+          </span>
+
+        </div>
+
+      </div>
+
+      <!-- SAVED ORDERS -->
+      <div class="cat-head">
+
+        <span class="dot dot-orange">
+          <svg class="icon" aria-hidden="true">
+            <use href="#i-clock"></use>
+          </svg>
+        </span>
+
+        <div>
+          <h3>Porosite e ruajtura</h3>
+          <p>
+            Historiku i porosive te bera nga kjo pajisje.
+          </p>
+        </div>
+
+      </div>
+
+      <div id="myOrders" class="grid"></div>
+
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="foot-note">
+
+      <span>
+        SchoolBuffet · Byfeja Shkollore
+      </span>
+
+      <span>
+        Created by OLTI MAXHUNI
+      </span>
+
+    </footer>
+
+  </main>
+
+  <!-- SHOPPING CART DRAWER -->
+  <aside
+    class="drawer"
+    id="cartDrawer"
+    aria-label="Shporta e blerjeve"
+  >
+
+    <div class="drawer-head">
+
       <div>
-        <h3>Porosite e ruajtur ne kete pajisje</h3>
-        <p>Permbledhje e porosive qe ke bere nga ky telefon ose kompjuter.</p>
+        <h2>Shporta</h2>
+        <p class="tiny muted" id="cartHint">
+          Asnje produkt ende
+        </p>
       </div>
+
+      <button
+        class="btn btn-ghost btn-icon"
+        type="button"
+        id="closeCart"
+        aria-label="Mbyll shporten"
+      >
+        <svg class="icon" aria-hidden="true">
+          <use href="#i-close"></use>
+        </svg>
+      </button>
+
     </div>
 
-    <div id="myOrders" class="grid"></div>
-  </section>
+    <!-- CART PRODUCTS -->
+    <div class="drawer-body" id="cartBody"></div>
 
-  <footer class="foot-note">
-    <span>SchoolBuffet · Byfeja Shkollore</span>
-    <span>Krijuar nga Olti Maxhuni</span>
-  </footer>
-</main>
+    <!-- CART TOTAL -->
+    <div class="drawer-foot">
 
-<aside class="drawer" id="cartDrawer" aria-label="Shporta e blerjeve">
-  <div class="drawer-head">
-    <div>
-      <h2>Shporta</h2>
-      <p class="tiny muted" id="cartHint">Asnje produkt ende</p>
+      <div class="cart-total">
+
+        <span class="muted">
+          Totali per pagese
+        </span>
+
+        <b id="cartTotal">0 €</b>
+
+      </div>
+
+      <button
+        class="btn btn-block"
+        type="button"
+        id="checkoutBtn"
+        disabled
+      >
+        <svg class="icon icon-sm" aria-hidden="true">
+          <use href="#i-check"></use>
+        </svg>
+
+        Perfundo porosine
+      </button>
+
     </div>
-    <button class="btn btn-ghost btn-icon" type="button" id="closeCart" aria-label="Mbyll shporten">
-      <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
-    </button>
-  </div>
 
-  <div class="drawer-body" id="cartBody"></div>
+  </aside>
 
-  <div class="drawer-foot">
-    <div class="cart-total">
-      <span class="muted">Totali per pagese</span>
-      <b id="cartTotal">0 €</b>
-    </div>
-    <button class="btn btn-block" type="button" id="checkoutBtn" disabled>
-      <svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"></use></svg>
-      Perfundo porosine
-    </button>
-  </div>
-</aside>
+  <!-- NOTIFICATIONS -->
+  <div class="toasts" id="toasts" aria-live="polite"></div>
 
-<div class="toasts" id="toasts" aria-live="polite"></div>
+  <!-- JAVASCRIPT -->
+  <script src="js/env.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/format.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/realtime.js"></script>
+  <script src="js/student.js"></script>
 
-<script src="js/env.js"></script>
-<script src="js/api.js"></script>
-<script src="js/format.js"></script>
-<script src="js/ui.js"></script>
-<script src="js/charts.js"></script>
-<script src="js/realtime.js"></script>
-<script src="js/student.js"></script>
 </body>
 </html>
