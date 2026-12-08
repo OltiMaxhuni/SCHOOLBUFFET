@@ -1,7 +1,8 @@
+
 body.student {
   background:
-    radial-gradient(1100px 600px at 88% -10%, rgba(108, 92, 231, .16), transparent 60%),
-    radial-gradient(900px 520px at -5% 105%, rgba(62, 201, 215, .14), transparent 60%),
+    radial-gradient(1100px 600px at 88% -10%, rgba(255, 113, 56, .10), transparent 60%),
+    radial-gradient(900px 520px at -5% 105%, rgba(255, 180, 140, .10), transparent 60%),
     var(--bg);
   background-attachment: fixed;
 }
@@ -16,7 +17,7 @@ body.student {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: rgba(255, 255, 255, .82);
+  background: rgba(255, 255, 255, .88);
   backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--line);
 }
@@ -307,7 +308,7 @@ body.student {
   position: absolute;
   top: 10px;
   left: 10px;
-  background: rgba(255, 255, 255, .9);
+  background: rgba(255, 255, 255, .94);
   backdrop-filter: blur(6px);
   border: 1px solid var(--line);
   color: var(--text-2);
@@ -327,7 +328,7 @@ body.student {
   border-radius: var(--r-xs);
   display: grid;
   place-items: center;
-  background: rgba(255, 255, 255, .9);
+  background: rgba(255, 255, 255, .94);
   backdrop-filter: blur(6px);
   border: 1px solid var(--line);
   color: var(--warn);
@@ -593,25 +594,25 @@ body.student {
 }
 
 .tstep.done::after {
-  background: var(--brand-bright);
+  background: var(--brand);
 }
 
 .tstep.current i {
   border-color: var(--brand);
   color: var(--brand-strong);
   background: var(--surface);
-  box-shadow: 0 0 0 5px rgba(108, 92, 231, .16);
+  box-shadow: 0 0 0 5px rgba(255, 113, 56, .14);
   animation: pulse 1.9s var(--ease) infinite;
 }
 
 @keyframes pulse {
   0%,
   100% {
-    box-shadow: 0 0 0 5px rgba(108, 92, 231, .16);
+    box-shadow: 0 0 0 5px rgba(255, 113, 56, .14);
   }
 
   50% {
-    box-shadow: 0 0 0 9px rgba(108, 92, 231, .07);
+    box-shadow: 0 0 0 9px rgba(255, 113, 56, .06);
   }
 }
 
@@ -742,5 +743,24 @@ body.student {
 
   .cart-line .stepper {
     grid-column: 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product,
+  .product-media img,
+  .nav-tab,
+  .chip,
+  .drawer,
+  .cart-count,
+  .stepper button,
+  .tstep i {
+    transition: none !important;
+  }
+
+  .order-card,
+  .tstep.current i,
+  .success-box .tick {
+    animation: none !important;
   }
 }
