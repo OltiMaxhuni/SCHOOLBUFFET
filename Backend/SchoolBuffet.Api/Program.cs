@@ -1,3 +1,4 @@
+
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.HttpOverrides;
@@ -8,6 +9,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
 using SchoolBuffet.Api.Data;
 using SchoolBuffet.Api.Dtos;
+using SchoolBuffet.Api.Models;
 using SchoolBuffet.Api.Services;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
@@ -49,16 +51,22 @@ builder.Services
     {
         options.Cookie.Name = "schoolbuffet.admin";
         options.Cookie.HttpOnly = true;
-        options.Cookie.SameSite = builder.Environment.IsProduction() ? SameSiteMode.None : SameSiteMode.Strict;
-        options.Cookie.SecurePolicy = builder.Environment.IsProduction() ? CookieSecurePolicy.Always : CookieSecurePolicy.SameAsRequest;
+        options.Cookie.SameSite = builder.Environment.IsProduction()
+            ? SameSiteMode.None
+            : SameSiteMode.Strict;
+        options.Cookie.SecurePolicy = builder.Environment.IsProduction()
+            ? CookieSecurePolicy.Always
+            : CookieSecurePolicy.SameAsRequest;
         options.ExpireTimeSpan = TimeSpan.FromHours(8);
         options.SlidingExpiration = true;
+
         options.Events.OnRedirectToLogin = context =>
         {
             context.Response.StatusCode = StatusCodes.Status401Unauthorized;
             return context.Response.WriteAsJsonAsync(
                 new ErrorResponse("Duhet te hyresh si administrator per te pare kete pjese."));
         };
+
         options.Events.OnRedirectToAccessDenied = context =>
         {
             context.Response.StatusCode = StatusCodes.Status403Forbidden;
@@ -67,13 +75,27 @@ builder.Services
         };
     });
 
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("RealtimeStaff", policy =>
+    {
+        policy.RequireAuthenticatedUser();
+        policy.RequireRole(
+            AppRoles.Admin,
+            AppRoles.Staff,
+            AppRoles.Kitchen
+        );
+    });
+});
 
 if (settings.UseForwardedHeaders)
 {
     builder.Services.Configure<ForwardedHeadersOptions>(options =>
     {
-        options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+        options.ForwardedHeaders =
+            ForwardedHeaders.XForwardedFor |
+            ForwardedHeaders.XForwardedProto;
+
         options.KnownNetworks.Clear();
         options.KnownProxies.Clear();
     });
@@ -81,11 +103,12 @@ if (settings.UseForwardedHeaders)
 
 if (settings.AllowedOrigins.Count > 0)
 {
-    builder.Services.AddCors(options => options.AddPolicy("frontend", policy => policy
-        .WithOrigins(settings.AllowedOrigins.ToArray())
-        .AllowAnyHeader()
-        .AllowAnyMethod()
-        .AllowCredentials()));
+    builder.Services.AddCors(options =>
+        options.AddPolicy("frontend", policy => policy
+            .WithOrigins(settings.AllowedOrigins.ToArray())
+            .AllowAnyHeader()
+            .AllowAnyMethod()
+            .AllowCredentials()));
 }
 
 builder.Services.AddControllers()
@@ -94,6 +117,7 @@ builder.Services.AddControllers()
         api.InvalidModelStateResponseFactory = context =>
         {
             ValidationBag bag = new();
+
             foreach (KeyValuePair<string, Microsoft.AspNetCore.Mvc.ModelBinding.ModelStateEntry> entry in context.ModelState)
             {
                 if (entry.Value is null)
@@ -109,28 +133,33 @@ builder.Services.AddControllers()
                 }
             }
 
-            return new BadRequestObjectResult(new ErrorResponse("Te dhenat e derguara nuk jane te vlefshme", bag.Errors));
+            return new BadRequestObjectResult(
+                new ErrorResponse("Te dhenat e derguara nuk jane te vlefshme", bag.Errors));
         };
     });
 
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
     options.OnRejected = async (context, token) =>
     {
         context.HttpContext.Response.ContentType = "application/json; charset=utf-8";
+
         await context.HttpContext.Response.WriteAsync(
             "{\"message\":\"Shume perpjekje radhazi. Prisni disa minuta dhe provoni perseri.\"}",
             token);
     };
-    options.AddPolicy("login", httpContext => RateLimitPartition.GetFixedWindowLimiter(
-        httpContext.Connection.RemoteIpAddress?.ToString() ?? "anonim",
-        _ => new FixedWindowRateLimiterOptions
-        {
-            PermitLimit = 8,
-            Window = TimeSpan.FromMinutes(1),
-            QueueLimit = 0
-        }));
+
+    options.AddPolicy("login", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            httpContext.Connection.RemoteIpAddress?.ToString() ?? "anonim",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 8,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0
+            }));
 });
 
 builder.Logging.AddSimpleConsole(console =>
@@ -146,10 +175,14 @@ if (settings.UseForwardedHeaders)
     app.UseForwardedHeaders();
 }
 
-string frontendPath = FrontendLocator.Resolve(app.Environment, settings.FrontendPath);
+string frontendPath = FrontendLocator.Resolve(
+    app.Environment,
+    settings.FrontendPath);
+
 if (!Directory.Exists(frontendPath))
 {
-    throw new InvalidOperationException($"Dosja e Frontend-it nuk u gjet: {frontendPath}");
+    throw new InvalidOperationException(
+        $"Dosja e Frontend-it nuk u gjet: {frontendPath}");
 }
 
 FileExtensionContentTypeProvider contentTypes = new();
@@ -173,13 +206,16 @@ app.Use(async (context, next) =>
 
         context.Response.Clear();
         context.Response.StatusCode = (int)ex.StatusCode;
-        await context.Response.WriteAsJsonAsync(new ErrorResponse(ex.Message, ex.Errors));
+
+        await context.Response.WriteAsJsonAsync(
+            new ErrorResponse(ex.Message, ex.Errors));
     }
     catch (Exception ex)
     {
         ILogger logger = context.RequestServices
             .GetRequiredService<ILoggerFactory>()
             .CreateLogger("SchoolBuffet");
+
         logger.LogError(ex, "Gabim i pareparueshem ne {Path}", context.Request.Path);
 
         if (context.Response.HasStarted)
@@ -189,18 +225,22 @@ app.Use(async (context, next) =>
 
         context.Response.Clear();
         context.Response.StatusCode = StatusCodes.Status500InternalServerError;
-        await context.Response.WriteAsJsonAsync(new ErrorResponse(
-            "Gabim i brendshem ne server. Njofto praneuesin e byfese."));
+
+        await context.Response.WriteAsJsonAsync(
+            new ErrorResponse(
+                "Gabim i brendshem ne server. Njofto praneuesin e byfese."));
     }
 });
 
 app.Use(async (context, next) =>
 {
     IHeaderDictionary headers = context.Response.Headers;
+
     headers["X-Content-Type-Options"] = "nosniff";
     headers["X-Frame-Options"] = "DENY";
     headers["Referrer-Policy"] = "same-origin";
     headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()";
+
     headers["Content-Security-Policy"] =
         "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; " +
         "form-action 'self'; base-uri 'self'; frame-ancestors 'none'; object-src 'none'";
@@ -224,9 +264,15 @@ app.UseDefaultFiles(new DefaultFilesOptions
     DefaultFileNames = new List<string> { "index.html" }
 });
 
-string uploadsPath = Path.TrimEndingDirectorySeparator(FrontendLocator.Uploads(app.Environment, settings.FrontendPath, settings.UploadPath));
+string uploadsPath = Path.TrimEndingDirectorySeparator(
+    FrontendLocator.Uploads(
+        app.Environment,
+        settings.FrontendPath,
+        settings.UploadPath));
 
-if (!uploadsPath.StartsWith(Path.TrimEndingDirectorySeparator(frontendPath) + Path.DirectorySeparatorChar, StringComparison.Ordinal))
+if (!uploadsPath.StartsWith(
+    Path.TrimEndingDirectorySeparator(frontendPath) + Path.DirectorySeparatorChar,
+    StringComparison.Ordinal))
 {
     Directory.CreateDirectory(uploadsPath);
 
@@ -269,11 +315,13 @@ app.UseStaticFiles(new StaticFileOptions
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
+
 app.MapControllers();
 
 app.MapGet("/api/health", async (SchoolBuffetDbContext db, SchoolClock clock) =>
 {
     bool databaseUp = true;
+
     try
     {
         await db.Database.ExecuteSqlRawAsync("SELECT 1");
@@ -301,47 +349,70 @@ app.Run();
 static async Task RunStartupTasksAsync(WebApplication app, AppSettings settings)
 {
     using IServiceScope scope = app.Services.CreateScope();
-    SchoolBuffetDbContext db = scope.ServiceProvider.GetRequiredService<SchoolBuffetDbContext>();
-    ILogger logger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("Nisja");
+
+    SchoolBuffetDbContext db =
+        scope.ServiceProvider.GetRequiredService<SchoolBuffetDbContext>();
+
+    ILogger logger = scope.ServiceProvider
+        .GetRequiredService<ILoggerFactory>()
+        .CreateLogger("Nisja");
 
     if (settings.MigrateOnStartup)
     {
-        logger.LogInformation("Perditesoi struktura e databazes me Entity Framework migrations");
+        logger.LogInformation(
+            "Perditesoi struktura e databazes me Entity Framework migrations");
+
         await db.Database.MigrateAsync();
     }
 
     if (settings.SeedOnStartup)
     {
-        DbSeeder seeder = scope.ServiceProvider.GetRequiredService<DbSeeder>();
+        DbSeeder seeder =
+            scope.ServiceProvider.GetRequiredService<DbSeeder>();
+
         SeedResult result = await seeder.SeedAsync();
 
         if (!string.IsNullOrWhiteSpace(result.AdminPassword))
         {
             logger.LogWarning("-------------------------------------------------");
             logger.LogWarning("LLOGARI TE REJA U KRIJUAN AUTOMATIKISHT");
-            logger.LogWarning("Perdoruesi: {Username} | Fjalakalimi: {Password}", settings.AdminUsername, result.AdminPassword);
+            logger.LogWarning(
+                "Perdoruesi: {Username} | Fjalakalimi: {Password}",
+                settings.AdminUsername,
+                result.AdminPassword);
             logger.LogWarning("Fjalakalimi i punetonjesit eshte ne rreshtin tjeter.");
             logger.LogWarning("-------------------------------------------------");
         }
 
         if (!string.IsNullOrWhiteSpace(result.StaffPassword))
         {
-            logger.LogWarning("Punetonjesi: {Username} | Fjalakalimi: {Password}", settings.StaffUsername, result.StaffPassword);
+            logger.LogWarning(
+                "Punetonjesi: {Username} | Fjalakalimi: {Password}",
+                settings.StaffUsername,
+                result.StaffPassword);
         }
 
         if (!string.IsNullOrWhiteSpace(result.KitchenPassword))
         {
-            logger.LogWarning("Kuzhina: {Username} | Fjalakalimi: {Password}", settings.KitchenUsername, result.KitchenPassword);
+            logger.LogWarning(
+                "Kuzhina: {Username} | Fjalakalimi: {Password}",
+                settings.KitchenUsername,
+                result.KitchenPassword);
         }
 
-        if (result.AdminPassword is not null || result.StaffPassword is not null || result.KitchenPassword is not null)
+        if (result.AdminPassword is not null
+            || result.StaffPassword is not null
+            || result.KitchenPassword is not null)
         {
-            logger.LogWarning("Ruaji keto fjalakalime dhe ndryshoji pas hyrjes se pare.");
+            logger.LogWarning(
+                "Ruaji keto fjalakalime dhe ndryshoji pas hyrjes se pare.");
         }
 
         if (result.DemoOrdersCreated > 0)
         {
-            logger.LogInformation("Porosi demo u krijuan ne databaze: {Total}", result.DemoOrdersCreated);
+            logger.LogInformation(
+                "Porosi demo u krijuan ne databaze: {Total}",
+                result.DemoOrdersCreated);
         }
     }
 }
